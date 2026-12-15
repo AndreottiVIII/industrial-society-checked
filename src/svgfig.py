@@ -225,6 +225,28 @@ def _fmt(v):
     return ('%.2f' % v).rstrip('0').rstrip('.')
 
 
+def _spread(want, gap, floor):
+    """Label positions as close as possible to the wanted ones, at least `gap` apart and not above `floor`
+    (isotonic regression on the shifted positions)."""
+    n = len(want)
+    z = [w - i * gap for i, w in enumerate(want)]
+    blocks = []                       # [sum, count]
+    for v in z:
+        blocks.append([v, 1])
+        while len(blocks) > 1 and blocks[-2][0] / blocks[-2][1] > blocks[-1][0] / blocks[-1][1]:
+            s, c = blocks.pop()
+            blocks[-1][0] += s
+            blocks[-1][1] += c
+    out = []
+    for s, c in blocks:
+        out += [s / c] * c
+    out = [v + i * gap for i, v in enumerate(out)]
+    if out[0] < floor:
+        d = floor - out[0]
+        out = [v + d for v in out]
+    return out
+
+
 def chart(spec, S):
     """A small journal-style chart: thin lines, minimal axes, labels at the end of each line.
     One indicator, one panel; the unit is written under the title, the years on the axis."""
@@ -276,18 +298,14 @@ def chart(spec, S):
         ex, ev = s['points'][-1]
         ends.append((sy(ev), s, ev, ex))
     ends.sort(key=lambda t: t[0])
-    ys_ = [e[0] for e in ends]
-    ly = []
-    for v in ys_:
-        ly.append(max(v, ly[-1] + 11) if ly else v)
-    over = ly[-1] - (bot - 3)
-    if over > 0:                      # too low: lift the last label to the floor and push the others up
-        ly[-1] -= over
-        for i in range(len(ly) - 2, -1, -1):
-            ly[i] = min(ly[i], ly[i + 1] - 11)
+    GAP = 11.5
+    ly = _spread([e[0] for e in ends], GAP, top - 4)
+    lx = px1 + 16
     for (yy, s, ev, ex), lyy in zip(ends, ly):
         out.append('<circle class="cd" cx="%s" cy="%s" r="1.8"/>' % (f(sx(ex)), f(yy)))
+        if abs(lyy - yy) > 2 or sx(ex) < px1 - 2:
+            out.append('<path class="lead" d="M%s %sL%s %s"/>' % (f(sx(ex) + 2), f(yy), f(lx - 3), f(lyy)))
         lab = (s['label'][:26] + ' ' if s['label'] else '') + _fmt(ev)
-        out.append('<text class="cl2" x="%s" y="%s">%s</text>' % (f(sx(ex) + 7), f(lyy + 3.5), escape(lab)))
+        out.append('<text class="cl2" x="%s" y="%s">%s</text>' % (f(lx), f(lyy + 3.5), escape(lab)))
     y = max(bot + 22, ly[-1] + 8)
     return '<svg class="chart" viewBox="0 0 %d %d" role="img" aria-label="%s">%s</svg>' % (W, y, escape(spec.get('aria', 'Chart')), ''.join(out))

@@ -50,6 +50,11 @@ def main():
     ok(got_d == exp_d, 'measurable-part counts %s' % got_d)
     ok(got_e == exp_e, 'as-stated counts %s' % got_e)
 
+    import pages as PG
+    r, rp = PG.rates(m.claims), PG.rates([c for c in m.claims if c['type'] == 'Prediction'])
+    ok((r['j'], r['t'], r['tp'], r['f']) == (79, 43, 76, 24), 'computed rates, all judgeable %s' % r)
+    ok((rp['j'], rp['t'], rp['tp'], rp['f']) == (24, 50, 79, 21), 'computed rates, predictions %s' % rp)
+    ok(int(100.0 * m.count_d['T'] / m.n + 0.5) == 23, 'came true as share of all claims: 23%')
     # --- paragraphs and claims present
     units = {}
     for rel, doc in P.items():

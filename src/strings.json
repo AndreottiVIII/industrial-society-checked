@@ -14,31 +14,49 @@
   "part_nav_aria": "Parts of the manuscript",
   "part_nav_aria_end": "Parts of the manuscript, bottom of the page",
   "back_report": "Back to the report",
-
   "nav": [
-    ["assessment", "Assessment"],
-    ["manuscript", "The manuscript, paragraph by paragraph"],
-    ["claims", "The claims in full"],
-    ["summary", "Summary of findings"],
-    ["method", "Method"],
-    ["sources", "Sources"]
+    [
+      "assessment",
+      "Assessment"
+    ],
+    [
+      "manuscript",
+      "The manuscript, paragraph by paragraph"
+    ],
+    [
+      "claims",
+      "The claims in full"
+    ],
+    [
+      "summary",
+      "Summary of findings"
+    ],
+    [
+      "method",
+      "Method"
+    ],
+    [
+      "sources",
+      "Sources"
+    ]
   ],
   "nav_aria": "Contents",
-
   "assess_label": "The referee’s assessment",
   "assess_html": "On the measurable part, <b>{hold} of {n} claims hold</b> in full or in part and <b class=\"red\">{fail} fail</b>; <b>{untestable} of {n} claims, as he states them,</b> cannot be tested.",
-
   "out1": "What the data say",
   "out1_sub": "the measurable part",
   "out2": "The claim as he states it",
   "out2_sub": "including the cause or motive he gives",
-
   "states": {
-    "T": "came true", "P": "partly", "N": "did not happen", "X": "contradicted",
-    "C": "cannot be checked", "E": "too early", "0": "nothing measurable"
+    "T": "came true",
+    "P": "partly",
+    "N": "did not happen",
+    "X": "contradicted",
+    "C": "cannot be checked",
+    "E": "too early",
+    "0": "nothing measurable"
   },
   "states_any": "Any outcome",
-
   "fig_label": "Figure 1 · the manuscript, paragraph by paragraph",
   "fig1_aria": "Figure 1: the 232 paragraphs of the manuscript in order, with the claims in each paragraph and how each came out",
   "fig_par_label": "Paragraph {n}: {k} claim{s}",
@@ -46,23 +64,57 @@
   "legend_none": "empty slot above: nothing measurable",
   "sec_line_aria": "Figure 1, section: {name}",
   "short_sections": {
-    "1": "Introduction", "6": "Psychology of modern leftism", "10": "Feelings of inferiority",
-    "24": "Oversocialization", "33": "The power process", "38": "Surrogate activities",
-    "42": "Autonomy", "45": "Sources of social problems", "59": "Disruption of the power process",
-    "77": "How some people adjust", "87": "Motives of scientists", "93": "Nature of freedom",
-    "99": "Principles of history", "111": "Cannot be reformed", "114": "Restriction of freedom",
-    "121": "Bad and good parts of technology", "125": "Technology versus freedom",
-    "136": "Simpler problems intractable", "140": "Revolution easier than reform",
-    "143": "Control of human behavior", "161": "Human race at a crossroads", "167": "Human suffering",
-    "171": "The future", "180": "Strategy", "207": "Two kinds of technology",
-    "213": "The danger of leftism", "231": "Final note"
+    "1": "Introduction",
+    "6": "Psychology of modern leftism",
+    "10": "Feelings of inferiority",
+    "24": "Oversocialization",
+    "33": "The power process",
+    "38": "Surrogate activities",
+    "42": "Autonomy",
+    "45": "Sources of social problems",
+    "59": "Disruption of the power process",
+    "77": "How some people adjust",
+    "87": "Motives of scientists",
+    "93": "Nature of freedom",
+    "99": "Principles of history",
+    "111": "Cannot be reformed",
+    "114": "Restriction of freedom",
+    "121": "Bad and good parts of technology",
+    "125": "Technology versus freedom",
+    "136": "Simpler problems intractable",
+    "140": "Revolution easier than reform",
+    "143": "Control of human behavior",
+    "161": "Human race at a crossroads",
+    "167": "Human suffering",
+    "171": "The future",
+    "180": "Strategy",
+    "207": "Two kinds of technology",
+    "213": "The danger of leftism",
+    "231": "Final note"
   },
   "annotations": [
-    {"tag": "a", "claim": "P041", "paragraph": 61, "x": 300, "text": "Most people work for an employer: 80.0% of workers in OECD countries in 1995, 84.5% in 2025. Came true."},
-    {"tag": "b", "claim": "P083", "paragraph": 150, "x": 720, "text": "Crime and teen pregnancy were to grow; US violent crime fell from 684.5 to 359.1 per 100,000. Contradicted."},
-    {"tag": "c", "claim": "P007", "paragraph": 177, "x": 1130, "text": "Deadlines of 40 to 100 years have not passed. Too early."}
+    {
+      "tag": "a",
+      "claim": "P041",
+      "paragraph": 61,
+      "x": 300,
+      "text": "Most people work for an employer: 80.0% of workers in OECD countries in 1995, 84.5% in 2025. Came true."
+    },
+    {
+      "tag": "b",
+      "claim": "P083",
+      "paragraph": 150,
+      "x": 720,
+      "text": "Crime and teen pregnancy were to grow; US violent crime fell from 684.5 to 359.1 per 100,000. Contradicted."
+    },
+    {
+      "tag": "c",
+      "claim": "P007",
+      "paragraph": 177,
+      "x": 1130,
+      "text": "Deadlines of 40 to 100 years have not passed. Too early."
+    }
   ],
-
   "filter_legend": "Filter the figure and the list of claims",
   "filter_outcome": "Outcome",
   "filter_applies": "applies to",
@@ -70,7 +122,6 @@
   "filter_clear": "Show all",
   "filter_status": "Showing {k} of {n} claims",
   "filter_active": "Filter on: {what}.",
-
   "sec_list_title": "Sections of the manuscript",
   "sec_list_hint": "One row per section. Tap a section to see its paragraphs.",
   "sec_list_claims": "{k} claims",
@@ -78,7 +129,6 @@
   "sec_list_open": "Go to the section",
   "sec_head_this": "Figure 1, this section",
   "sec_head_contents": "Contents",
-
   "ms_intro": "The text as published, paragraph by paragraph. A phrase underlined and numbered is where a claim is made; the numbered comments give the claim, how it came out, and the figure that settles it. The author’s own notes follow the paragraph that refers to them.",
   "ms_index_label": "Referee report · Figure 1 as index",
   "ms_index_where": "§ 2 The manuscript — paragraphs {a} of 232",
@@ -96,7 +146,6 @@
   "comment_full": "Full entry",
   "comment_unlinked": "Related to this paragraph, but the phrase is not here: ",
   "comment_prefix_note": "in note {n}",
-
   "claims_h": "The claims in full",
   "claims_intro": "Every claim, in order of its number, with both outcomes, what was and was not measured, the key figure, the strongest objection, and the sources.",
   "claim_word": "Claim {n}",
@@ -119,8 +168,12 @@
   "chart_source": "Source: {source}.",
   "chart_default_caption": "Series behind claim {c}.",
   "chart_aria": "Chart for claim {c}",
-  "type_words": {"Prediction": "Prediction", "Fact or trend": "Fact or trend", "General thesis": "General thesis", "Conditional": "Conditional"},
-
+  "type_words": {
+    "Prediction": "Prediction",
+    "Fact or trend": "Fact or trend",
+    "General thesis": "General thesis",
+    "Conditional": "Conditional"
+  },
   "summary_h": "Summary of findings",
   "summary_intro": "Taken claim by claim, what the manuscript says will happen can be settled far more often than the reasons it gives. The two outcomes of each claim give two different pictures.",
   "sum_big1": "<b>{hold} of {n}</b>measurable parts came true in full ({t}) or in part ({p}); {fail} did not happen or were contradicted.",
@@ -146,7 +199,6 @@
   "hold_def": "Hold = came true or partly. Fail = did not happen or contradicted.",
   "predictions_h": "Predictions only",
   "predictions_text": "Only the {n} claims of type Prediction, which say that something will happen, are the fairest test. On the measurable part, {t} came true and {x} were contradicted.",
-
   "method_h": "Method",
   "method_intro": "The rules below were written on 14 December 2026, before any data were examined. Every claim receives two marks: one for the measurable part (what the data say) and one for the claim as he states it, including the cause or motive he gives. Each mark rests on a named indicator, with its source and years, comparable between 1995 (or the nearest year) and the latest year available.",
   "method_cells_h": "The six marks",
@@ -186,13 +238,79 @@
     "{open} differences of substance are left open: in every case this page prints the base reading. The largest are in paragraph 170 (a passage of about 1,090 characters, on genetically modified plants and population growth, present in the base copy only), paragraph 145 (about 600 characters on depression and antidepressants, base copy only), paragraph 84 (one sentence, base copy only), and in cross-reference numbers and figures (paragraph 150 says “paragraph 131” where the second copy says 134; note 4 “paragraphs 31, 32” against “51, 52”; note 16 “640,940” against “660,940”; note 29 “March 1985” against “March 1995”).",
     "Two errors present in both copies were left as they are: “If the systems succeeds” (paragraph 151) and “more [than] a very limited extent” (paragraph 67). Emphatic capitals are the author’s own. Italics are not reproduced, because the base copy has none; titles of books stand in quotation marks. The diagram “Diagram of Symptoms Resulting from Disruption of the Power Process” that accompanied the text is an image and is not reproduced. Paragraph and note numbers are the author’s."
   ],
-
   "sources_h": "Sources",
   "sources_intro": "Every source named in the entries, once, with the claims that use it. Links lead to the publishers’ own pages.",
   "sources_claims": "claims {list}",
   "sources_claim": "claim {list}",
-
   "footer": "Text as published in September 1995; base copy and variants are listed under Method.",
   "end": "End of report",
-  "top": "Back to the top"
+  "top": "Back to the top",
+  "compare_h": "How this compares",
+  "compare_rates": "On the measurable part, among the {j} claims that can be judged (came true, partly, did not happen or contradicted), {t}% came true, {tp}% came true or partly, and {f}% did not happen or were contradicted. Among the {pj} claims of type Prediction that can be judged: {pt}%, {ptp}% and {pf}%. Claims that came true are {a}% of all {n}.",
+  "compare_intro": "Other published counts of how often forecasters were right are set out below. They differ in what was graded, by whom and on which scale.",
+  "compare_table_caption": "<b>Table 6.</b> Other counts of forecasters’ accuracy.",
+  "compare_cols": [
+    "Who",
+    "What was graded",
+    "Result",
+    "Who graded",
+    "Source"
+  ],
+  "compare_rows": [
+    {
+      "who": "Ray Kurzweil",
+      "what": "Predictions for 2009 (The Age of Spiritual Machines, 1999): 147 predictions",
+      "result": "78% entirely correct; 86% correct or essentially correct",
+      "by": "Kurzweil himself, at the end of 2009",
+      "src": "Kurzweil Library, “How My Predictions Are Faring”",
+      "url": "https://www.thekurzweillibrary.com/images/How-My-Predictions-Are-Faring.pdf"
+    },
+    {
+      "who": "Ray Kurzweil",
+      "what": "The same predictions for 2009: 172 predictions",
+      "result": "42% true or weakly true; 46% false or weakly false. A stricter outside group: 30% true, 57% false",
+      "by": "Outside volunteers (Armstrong) and a second group, five-point scale",
+      "src": "LessWrong, “Assessing Kurzweil: the results”",
+      "url": "https://www.lesswrong.com/posts/kbA6T3xpxtko36GgP/assessing-kurzweil-the-results"
+    },
+    {
+      "who": "Ray Kurzweil",
+      "what": "Predictions with a deadline, read literally: 59 graded",
+      "result": "4 of 59 (7%)",
+      "by": "Dan Luu, a single grader",
+      "src": "Dan Luu, futurist predictions (danluu.com)",
+      "url": "https://danluu.com/futurist-predictions/"
+    },
+    {
+      "who": "Other well-known futurists",
+      "what": "Books and predictions read the same way",
+      "result": "0% to 10%",
+      "by": "Dan Luu, a single grader",
+      "src": "Dan Luu, futurist predictions (danluu.com)",
+      "url": "https://danluu.com/futurist-predictions/"
+    },
+    {
+      "who": "Herman Kahn and Anthony Wiener, The Year 2000 (1967)",
+      "what": "100 technical innovations expected by 2000",
+      "result": "Fewer than 50%",
+      "by": "Albright (2002)",
+      "src": "Albright (2002), stafforini.com",
+      "url": "https://stafforini.com/works/albright-2002-what-can-technology/"
+    },
+    {
+      "who": "Philip Tetlock, Expert Political Judgment (2005)",
+      "what": "About 28,000 forecasts by about 280 experts",
+      "result": "The average expert barely above chance (a different measure, not a share of correct predictions)",
+      "by": "Scored on probabilities",
+      "src": "Cato Unbound, issue 323",
+      "url": "https://www.cato-unbound.org/print-issue/323"
+    }
+  ],
+  "compare_cautions_h": "Cautions",
+  "compare_cautions": [
+    "The predictions graded elsewhere are specific and dated; most claims in this text give a direction without a date, which is easier to get right.",
+    "Most of the claims that came true extend trends already visible in 1995.",
+    "The grading here was done by the authors of this page under their own rules; the same forecaster scores between 7% and 86% depending on who grades and how, and the same caution applies to the figures above."
+  ],
+  "sources_comparison": "comparison table"
 }

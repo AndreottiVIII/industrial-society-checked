@@ -385,6 +385,33 @@ def outcome_table(S, caption, claims):
             % (caption, esc(S['th_outcome']), esc(S['th_data']), esc(S['th_stated']), ''.join(body), esc(S['th_total']), len(claims), len(claims)))
 
 
+def rates(claims):
+    """Shares among the claims that can be judged on the measurable part."""
+    d = M.tally(claims, 'd')
+    j = d['T'] + d['P'] + d['N'] + d['X']
+    pc = lambda x: int(100.0 * x / j + 0.5)
+    return {'j': j, 't': pc(d['T']), 'tp': pc(d['T'] + d['P']), 'f': pc(d['N'] + d['X'])}
+
+
+def compare_html(m, S):
+    r = rates(m.claims)
+    rp = rates([c for c in m.claims if c['type'] == 'Prediction'])
+    allt = int(100.0 * m.count_d['T'] / m.n + 0.5)
+    out = ['<h3 id="compare">%s</h3>' % esc(S['compare_h']), '<p class="intro">%s</p>' % esc(S['compare_intro'])]
+    out.append('<p class="rates">%s</p>' % esc(S['compare_rates'].format(
+        j=r['j'], t=r['t'], tp=r['tp'], f=r['f'], pj=rp['j'], pt=rp['t'], ptp=rp['tp'], pf=rp['f'], a=allt, n=m.n)))
+    cols = S['compare_cols']
+    head = ''.join('<th scope="col">%s</th>' % esc(c) for c in cols)
+    rows = ''
+    for x in S['compare_rows']:
+        rows += ('<tr><th scope="row" data-l="%s">%s</th><td data-l="%s">%s</td><td data-l="%s">%s</td><td data-l="%s">%s</td><td data-l="%s"><a href="%s" rel="noopener noreferrer" referrerpolicy="no-referrer">%s</a></td></tr>'
+                 % (esc(cols[0]), esc(x['who']), esc(cols[1]), esc(x['what']), esc(cols[2]), esc(x['result']), esc(cols[3]), esc(x['by']),
+                    esc(cols[4]), esc(x['url']), esc(x['src'])))
+    out.append('<div class="tw"><table class="cmp"><caption>%s</caption><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>' % (S['compare_table_caption'], head, rows))
+    out.append('<h4 class="cautions-h">%s</h4><ol class="cautions">%s</ol>' % (esc(S['compare_cautions_h']), ''.join('<li>%s</li>' % esc(t) for t in S['compare_cautions'])))
+    return ''.join(out)
+
+
 def summary_html(m, S):
     d, e = m.count_d, m.count_e
     n = m.n
@@ -405,6 +432,7 @@ def summary_html(m, S):
     pd = M.tally(preds, 'd')
     out.append('<h3>%s</h3><p>%s</p>' % (esc(S['predictions_h']), esc(S['predictions_text'].format(n=len(preds), t=pd['T'], x=pd['X']))))
     out.append(outcome_table(S, S['table5_caption'].format(n=len(preds)), preds))
+    out.append(compare_html(m, S))
     out.append('</div></section>')
     return ''.join(out)
 
@@ -451,12 +479,17 @@ def sources_html(m, S):
         for s in c.get('sources') or []:
             key = (s['name'], s.get('url'))
             src.setdefault(key, []).append(c['num'])
+    extra = {}
+    for x in S['compare_rows']:
+        extra[(x['src'], x['url'])] = []
+    for key in extra:
+        src.setdefault(key, [])
     items = sorted(src.items(), key=lambda kv: (kv[0][0].casefold(), kv[0][1] or ''))
     out = ['<section id="sources" aria-labelledby="h-sources"><div class="wrap"><h2 id="h-sources"><span class="n">6</span>%s</h2><p class="intro">%s</p><ul class="srclist">'
            % (esc(S['sources_h']), esc(S['sources_intro']))]
     for (name, url), nums in items:
         nums = sorted(set(nums))
-        lab = S['sources_claim' if len(nums) == 1 else 'sources_claims'].format(list=', '.join(str(x) for x in nums))
+        lab = (S['sources_claim' if len(nums) == 1 else 'sources_claims'].format(list=', '.join(str(x) for x in nums))) if nums else S['sources_comparison']
         link = '<a href="%s" rel="noopener noreferrer" referrerpolicy="no-referrer">%s</a>' % (esc(url), esc(name)) if url else esc(name)
         out.append('<li>%s <span class="cl">%s</span></li>' % (link, esc(lab)))
     out.append('</ul></div></section>')

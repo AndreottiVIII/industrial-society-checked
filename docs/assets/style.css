@@ -191,6 +191,7 @@ svg.chart{width:100%;height:auto;display:block}
 .chart .cl2{font-size:10.2px;fill:#111}
 .chart .grid{stroke:#e4e4e4;stroke-width:.6}
 .chart .caxis{stroke:#111;stroke-width:.8}
+.chart .lead{stroke:#888;stroke-width:.6;fill:none}
 .chart .cl{fill:none;stroke:#111;stroke-width:1}
 .chart .cd{fill:#111}
 
@@ -227,6 +228,18 @@ td.red,td .red{color:var(--red)}
 .ph1{font-size:30px;margin:26px 0 8px}
 .pnav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:14.5px;margin:12px 0;padding:8px 0;border-top:.8px solid var(--ink);border-bottom:.8px solid var(--ink)}
 .ms-entry h2{margin-top:56px}
+
+/* comparison */
+.rates{max-width:760px;font-size:16px}
+.cautions-h{font-size:15px;margin:18px 0 6px}
+.cautions{max-width:760px;padding-left:22px}
+.cautions li{margin:0 0 .45em}
+table.cmp{table-layout:auto;max-width:1000px;font-size:13.5px}
+table.cmp th,table.cmp td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:.5px solid #bbb}
+table.cmp th:first-child{width:auto}
+table.cmp thead th{text-align:left;white-space:normal}
+table.cmp th[scope=row]{font-weight:700}
+table.cmp td a{overflow-wrap:anywhere}
 
 /* method */
 .boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-width:900px;margin:8px 0 10px}
@@ -290,6 +303,14 @@ td.red,td .red{color:var(--red)}
   .ecols.hasfig{grid-template-columns:minmax(0,1fr) 480px}
 }
 
+@media (max-width:760px){
+  table.cmp,table.cmp tbody,table.cmp tr,table.cmp th,table.cmp td{display:block;width:auto}
+  table.cmp thead{position:absolute;left:-9999px}
+  table.cmp tr{border-top:1.4px solid var(--ink);padding:6px 0}
+  table.cmp th,table.cmp td{border:0;padding:2px 0}
+  table.cmp td:before,table.cmp th[scope=row]:before{content:attr(data-l) ": ";font-style:italic;font-weight:400;color:var(--grey)}
+  table.cmp caption{display:block}
+}
 @media print{
   .idx,.sh,.filters,.runin nav,.skip,.seclist{display:none!important}
   body{font-size:11pt}
