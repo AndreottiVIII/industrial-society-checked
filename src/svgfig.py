@@ -1,0 +1,293 @@
+"""SVG drawing: the paragraph line (Figure 1), the small line used as index, the per-section lines
+for phones, the tiny marks beside each paragraph in the phone list, and the line charts.
+
+Marks (same as the approved drawing):
+  T came true      solid black
+  P partly         hatched
+  N did not happen red outline
+  X contradicted   solid red (cut by a thin white line, so it does not rely on colour)
+  C cannot check   light grey
+  E too early      dotted outline
+Above the axis: what the data say. Below: the claim as he states it.
+Styling lives in style.css (classes T P N X C E hit off); geometry is computed here.
+"""
+from html import escape
+
+AXIS = '#111'
+
+
+def f(v):
+    s = ('%.2f' % v).rstrip('0').rstrip('.')
+    return s if s else '0'
+
+
+def box(st, x, y, w, h, claim=None):
+    """One mark. N and E are outlines, so they are inset by half a stroke."""
+    attr = ' data-c="%d"' % claim if claim else ''
+    if st in 'NE':
+        return '<rect class="%s" x="%s" y="%s" width="%s" height="%s"%s/>' % (st, f(x + .5), f(y + .5), f(w - 1), f(h - 1), attr)
+    return '<rect class="%s" x="%s" y="%s" width="%s" height="%s"%s/>' % (st, f(x), f(y), f(w), f(h), attr)
+
+
+def defs_block():
+    """Hidden svg with the hatch pattern, referenced by every figure in the page."""
+    return ('<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+            '<pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+            '<rect width="3" height="3" fill="#fff"/><rect width="1.6" height="3" fill="#111"/></pattern>'
+            '</defs></svg>')
+
+
+def para_label(n, claims, S):
+    k = len(claims)
+    return S['fig_par_label'].format(n=n, k=k, s='' if k == 1 else 's')
+
+
+def column(m, S, ctx, p, x, tw, pitch, Y, H, G, up, hit_top, hit_bot, link=True):
+    """All marks of paragraph p, drawn as one link (so a click on the column jumps to the paragraph)."""
+    cl = m.par_claims[p]
+    out = []
+    if link:
+        out.append('<a href="%s" tabindex="-1" aria-label="%s">' % (ctx.p(p), escape(para_label(p, cl, S))))
+        out.append('<rect class="hit" x="%s" y="%s" width="%s" height="%s"/>' % (f(x - (pitch - tw) / 2), f(hit_top), f(pitch), f(hit_bot - hit_top)))
+    else:
+        out.append('<g>')
+    if not cl:
+        out.append('<rect class="none" x="%s" y="%s" width="%s" height="1.5"/>' % (f(x), f(Y - .75), f(tw)))
+    for i, c in enumerate(cl):
+        yu = Y - 2 - (i + 1) * H - i * G
+        yl = Y + 2 + i * (H + G)
+        if c['d'] == '0':
+            out.append('<rect class="dot" x="%s" y="%s" width=".9" height=".9" data-c="%d"/>' % (f(x + tw / 2 - .45), f(yu + H / 2 - .45), c['num']))
+        else:
+            out.append(box(c['d'], x, yu, tw, H, c['num']))
+        out.append(box(c['e'], x, yl, tw, H, c['num']))
+    out.append('</a>' if link else '</g>')
+    return ''.join(out)
+
+
+def wrap(text, width):
+    words, lines, cur = text.split(), [], ''
+    for w in words:
+        if cur and len(cur) + 1 + len(w) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = (cur + ' ' + w).strip()
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def maxstack(m):
+    return max(len(v) for v in m.par_claims.values())
+
+
+def figure_main(m, S, ctx):
+    """Figure 1, wide version. Returns (svg html, geometry)."""
+    X0, W = 60, 1320
+    pitch = W / 232.0
+    tw = max(1.6, pitch * 0.72)
+    H, G = 17, 2
+    n = maxstack(m)
+    up = n * (H + G) + 2
+    ann_h = 104
+    Y = ann_h + 20 + up
+    bottom = Y + up
+    X = lambda p: X0 + (p - 1) * pitch
+    out = []
+    # sections: ticks and rotated names, staggered when starts are close
+    last = {}
+    ang = 50
+    label_y = bottom + 30
+    maxlen = 0
+    for s in m.sections:
+        p = s['from']
+        x = X(p) - (pitch - tw) / 2
+        name = S['short_sections'][str(p)]
+        maxlen = max(maxlen, len(name))
+        out.append('<line class="sect" x1="%s" x2="%s" y1="%s" y2="%s"/>' % (f(x), f(x), f(bottom + 8), f(bottom + 20)))
+        out.append('<text class="sname" x="%s" y="%s" transform="rotate(%d %s %s)">%s</text>' % (f(x + 3), f(label_y), ang, f(x + 3), f(label_y), escape(name)))
+    # columns
+    cols = []
+    for p in range(1, 233):
+        cols.append(column(m, S, ctx, p, X(p), tw, pitch, Y, H, G, up, Y - up - 4, bottom + 4))
+    out.append('<g class="cols">' + ''.join(cols) + '</g>')
+    out.append('<line class="axis" x1="%s" x2="%s" y1="%s" y2="%s"/>' % (f(X0 - 6), f(X0 + W + 2), Y, Y))
+    # annotations
+    anns = []
+    for a in S['annotations']:
+        p = a['paragraph']
+        px = X(p) + tw / 2
+        top = Y - 2 - len(m.par_claims[p]) * (H + G) - 3
+        lines = wrap(a['text'], 33)
+        x = a['x']
+        y = 20
+        ts = ['<tspan class="al" x="%s" dy="0">%s</tspan>' % (x, '<tspan class="ab">(%s)</tspan> %s' % (a['tag'], escape(lines[0])))]
+        for ln in lines[1:]:
+            ts.append('<tspan class="al" x="%s" dy="16">%s</tspan>' % (x, escape(ln)))
+        by = y + 16 * (len(lines) - 1) + 8
+        anns.append('<text class="ann" x="%s" y="%s">%s</text>' % (x, y, ''.join(ts)))
+        anns.append('<path class="lead" d="M%s %s V%s H%s"/>' % (f(px), f(top), f(by), f(x - 2)))
+    out.extend(anns)
+    height = int(label_y + maxlen * 6.0 * 0.766 + 24)
+    svg = ('<svg class="fig1" viewBox="0 0 1440 %d" role="group" aria-label="%s">%s</svg>'
+           % (height, escape(S['fig1_aria']), ''.join(out)))
+    return svg, {'X': X, 'tw': tw, 'pitch': pitch, 'Y': Y}
+
+
+def figure_index(m, S, ctx):
+    """Figure 1 as a small index that stays at the top while reading (wide screens)."""
+    X0, W = 60, 1320
+    pitch = W / 232.0
+    tw = max(1.6, pitch * 0.72)
+    H, G = 6, 1
+    n = maxstack(m)
+    up = n * (H + G) + 2
+    top = 6
+    Y = top + up
+    height = Y + up + 6
+    X = lambda p: X0 + (p - 1) * pitch
+    cols = [column(m, S, ctx, p, X(p), tw, pitch, Y, H, G, up, 0, height) for p in range(1, 233)]
+    svg = ('<svg class="fig1i" viewBox="0 0 1440 %d" data-x0="%s" data-pitch="%s" data-tw="%s" data-h="%d" role="group" aria-label="%s">'
+           '<g class="cols">%s</g><line class="axis" x1="%s" x2="%s" y1="%s" y2="%s"/>'
+           '<rect class="frame" x="0" y="1" width="0" height="%d" aria-hidden="true"/></svg>'
+           % (height, f(X0), f(pitch), f(tw), height, escape(S['fig1_aria']), ''.join(cols), X0 - 6, X0 + W + 2, Y, Y, height - 2))
+    return svg
+
+
+def section_line(m, S, ctx, s, with_frame=True, pitch=19.6, tw=13, H=4, G=1, link=True):
+    """The line of one section, drawn with a fixed step (phone)."""
+    a, b = s['from'], s['to']
+    n = b - a + 1
+    mx = max(1, max(len(m.par_claims[p]) for p in range(a, b + 1)))
+    up = mx * (H + G) + 2
+    Y = up + 2
+    height = 2 * up + 4
+    width = n * pitch - (pitch - tw) + 6
+    out = []
+    for p in range(a, b + 1):
+        x = 3 + (p - a) * pitch
+        out.append(column(m, S, ctx, p, x, tw, pitch, Y, H, G, up, 0, height, link))
+    out.append('<line class="axis" x1="0" x2="%s" y1="%s" y2="%s"/>' % (f(width), Y, Y))
+    if with_frame:
+        out.append('<rect class="frame" x="0" y="1" width="0" height="%d" aria-hidden="true"/>' % (height - 2))
+    return ('<svg class="secline" viewBox="0 0 %s %d" data-a="%d" data-pitch="%s" data-tw="%s" style="width:min(100%%,%spx)" role="group" aria-label="%s">%s</svg>'
+            % (f(width), height, a, pitch, tw, f(width), escape(S['sec_line_aria'].format(name=s['title'])), ''.join(out)))
+
+
+def mini_marks(m, p, size=7, gap=2):
+    """Beside each paragraph in the phone list: one pair of squares per claim (data, then as stated)."""
+    cl = m.par_claims[p]
+    if not cl:
+        return ''
+    w = len(cl) * (2 * size + gap + 4)
+    out = []
+    for i, c in enumerate(cl):
+        x = i * (2 * size + gap + 4)
+        if c['d'] == '0':
+            out.append('<rect class="dot" x="%s" y="%s" width="1" height="1"/>' % (f(x + size / 2 - .5), f(size / 2 - .5)))
+        else:
+            out.append(box(c['d'], x, 0, size, size))
+        out.append(box(c['e'], x + size + gap, 0, size, size))
+    return '<svg class="mini" viewBox="0 0 %d %d" width="%d" height="%d" aria-hidden="true" focusable="false">%s</svg>' % (w - 4, size, w - 4, size, ''.join(out))
+
+
+# ---------------------------------------------------------------- charts
+
+def _nice(lo, hi, n=3):
+    import math
+    if hi == lo:
+        hi = lo + 1
+    span = hi - lo
+    raw = span / n
+    mag = 10 ** math.floor(math.log10(raw))
+    for k in (1, 2, 2.5, 5, 10):
+        if raw <= k * mag:
+            step = k * mag
+            break
+    a = math.floor(lo / step) * step
+    b = math.ceil(hi / step) * step
+    ticks = []
+    v = a
+    while v <= b + step * 1e-6:
+        ticks.append(v)
+        v += step
+    return a, b, ticks
+
+
+def _fmt(v):
+    if abs(v) >= 1000:
+        return '{:,.0f}'.format(v)
+    if abs(v) >= 100:
+        return '%.0f' % v
+    if abs(v) >= 10:
+        return ('%.1f' % v).rstrip('0').rstrip('.')
+    return ('%.2f' % v).rstrip('0').rstrip('.')
+
+
+def chart(spec, S):
+    """A small journal-style chart: thin lines, minimal axes, labels at the end of each line.
+    One indicator, one panel; the unit is written under the title, the years on the axis."""
+    W = 560
+    L, R = 40, 160          # plot area left margin, room for end labels
+    px0, px1 = L, W - R
+    out = []
+    ser = spec['series']
+    xs = [p[0] for s in ser for p in s['points']]
+    xmin, xmax = min(xs), max(xs)
+    if xmax == xmin:
+        xmax = xmin + 1
+    y = 0
+    for ln in wrap(spec['title'], 78)[:2]:
+        out.append('<text class="cu" x="0" y="%d">%s</text>' % (y + 10, escape(ln)))
+        y += 13
+    if spec['unit']:
+        out.append('<text class="cu2" x="0" y="%d">%s</text>' % (y + 10, escape(spec['unit'])))
+        y += 13
+    ph = 110
+    ys = [p[1] for s in ser for p in s['points']]
+    lo, hi = min(ys), max(ys)
+    a, b, ticks = _nice(lo, hi, 3)
+    if lo >= 0 and a < 0:
+        a = 0
+        ticks = [t for t in ticks if t >= 0]
+    top, bot = y + 10, y + 10 + ph
+    sx = lambda v: px0 + (v - xmin) / (xmax - xmin) * (px1 - px0)
+    sy = lambda v: bot - (v - a) / (b - a) * (bot - top)
+    for t in ticks:
+        out.append('<line class="grid" x1="%d" x2="%d" y1="%s" y2="%s"/>' % (px0, px1, f(sy(t)), f(sy(t))))
+        out.append('<text class="ct" x="%d" y="%s" text-anchor="end">%s</text>' % (px0 - 5, f(sy(t) + 3.5), _fmt(t)))
+    out.append('<line class="caxis" x1="%d" x2="%d" y1="%s" y2="%s"/>' % (px0, px1, f(bot), f(bot)))
+    step = 5 if (xmax - xmin) <= 40 else 10
+    yrs = sorted({int(xmin), int(xmax)} | {v for v in range(int(xmin) // step * step + step, int(xmax) - 2, step)})
+    prev = -99
+    for v in yrs:
+        if sx(v) - prev < 30:
+            continue
+        prev = sx(v)
+        out.append('<line class="caxis" x1="%s" x2="%s" y1="%s" y2="%s"/>' % (f(sx(v)), f(sx(v)), f(bot), f(bot + 3)))
+        out.append('<text class="ct" x="%s" y="%s" text-anchor="middle">%d</text>' % (f(sx(v)), f(bot + 13), v))
+    dashes = ['', '4 2', '1.2 2', '6 2 1.2 2']
+    ends = []
+    for i, s in enumerate(ser):
+        pts = ' '.join('%s,%s' % (f(sx(x)), f(sy(v))) for x, v in s['points'])
+        da = dashes[i % len(dashes)]
+        out.append('<polyline class="cl" points="%s"%s/>' % (pts, ' stroke-dasharray="%s"' % da if da else ''))
+        ex, ev = s['points'][-1]
+        ends.append((sy(ev), s, ev, ex))
+    ends.sort(key=lambda t: t[0])
+    ys_ = [e[0] for e in ends]
+    ly = []
+    for v in ys_:
+        ly.append(max(v, ly[-1] + 11) if ly else v)
+    over = ly[-1] - (bot - 3)
+    if over > 0:                      # too low: lift the last label to the floor and push the others up
+        ly[-1] -= over
+        for i in range(len(ly) - 2, -1, -1):
+            ly[i] = min(ly[i], ly[i + 1] - 11)
+    for (yy, s, ev, ex), lyy in zip(ends, ly):
+        out.append('<circle class="cd" cx="%s" cy="%s" r="1.8"/>' % (f(sx(ex)), f(yy)))
+        lab = (s['label'][:26] + ' ' if s['label'] else '') + _fmt(ev)
+        out.append('<text class="cl2" x="%s" y="%s">%s</text>' % (f(sx(ex) + 7), f(lyy + 3.5), escape(lab)))
+    y = max(bot + 22, ly[-1] + 8)
+    return '<svg class="chart" viewBox="0 0 %d %d" role="img" aria-label="%s">%s</svg>' % (W, y, escape(spec.get('aria', 'Chart')), ''.join(out))

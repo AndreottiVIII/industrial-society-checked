@@ -1,0 +1,12 @@
+name: validate
+on: [push, pull_request]
+jobs:
+  html:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the HTML
+        run: npx --yes html-validate "docs/**/*.html"
