@@ -299,8 +299,8 @@ def entry_html(m, S, ctx, c, fig_no):
     out.append('<div class="outs"><div><p class="lab sc">%s</p><p class="sub">%s</p><p class="big">%s</p></div>'
                '<div><p class="lab sc">%s</p><p class="sub">%s</p><p class="big">%s</p></div></div>'
                % (esc(S['out1']), esc(S['out1_sub']), state_word(S, c['d']), esc(S['out2']), esc(S['out2_sub']), state_word(S, c['e'])))
-    if c['excluded']:
-        out.append('<p class="exn">%s</p>' % esc(S['excluded_note']))
+    if c.get('special'):
+        out.append('<p class="exn">%s</p>' % esc(S['special_note']))
     for key, lab in (('measured', 'claim_measured'), ('not_measured', 'claim_not_measured'), ('key_figure', 'claim_key')):
         if c.get(key):
             out.append('<p><b>%s</b> %s</p>' % (esc(S[lab]), esc(c[key])))
@@ -330,7 +330,7 @@ def entry_html(m, S, ctx, c, fig_no):
             if spec['source'] and 'Source' not in spec['caption']:
                 cap += ' ' + esc(S['chart_source'].format(source=spec['source']))
             fig_no[0] += 1
-            out.append('<figure class="cfig">%s<figcaption>%s</figcaption></figure>' % (F.chart(spec, S), cap))
+            out.append('<figure class="cfig">%s<figcaption>%s</figcaption></figure>' % (F.chart(spec, S) + F.chart_narrow(spec, S), cap))
         out.append('</div>')
     out.append('</div></article>')
     return ''.join(out)
@@ -456,7 +456,7 @@ def method_html(m, S):
     usa = sum(1 for c in cl if c['countries'] == ['USA'])
     nosrc = sum(1 for c in cl if not c.get('sources'))
     nulls = sum(1 for a in m.anchors if not a['quote'])
-    excl = next((c for c in cl if c['excluded']), None)
+    excl = next((c for c in cl if c.get('special')), None)
     lim = []
     for t in S['limits']:
         if '{excl}' in t:

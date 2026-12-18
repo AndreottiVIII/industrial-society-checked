@@ -12,6 +12,7 @@ Above the axis: what the data say. Below: the claim as he states it.
 Styling lives in style.css (classes T P N X C E hit off); geometry is computed here.
 """
 from html import escape
+from decimal import Decimal, ROUND_HALF_UP
 
 AXIS = '#111'
 
@@ -215,14 +216,28 @@ def _nice(lo, hi, n=3):
     return a, b, ticks
 
 
+def _rh(v, nd):
+    """Round half up (the cards round this way; '%.1f' would give 36.2 for 36.25)."""
+    q = Decimal(1).scaleb(-nd)
+    return Decimal(repr(float(v))).quantize(q, rounding=ROUND_HALF_UP)
+
+
 def _fmt(v):
     if abs(v) >= 1000:
-        return '{:,.0f}'.format(v)
+        return '{:,.0f}'.format(_rh(v, 0))
     if abs(v) >= 100:
-        return '%.0f' % v
+        return '%s' % _rh(v, 0)
     if abs(v) >= 10:
-        return ('%.1f' % v).rstrip('0').rstrip('.')
-    return ('%.2f' % v).rstrip('0').rstrip('.')
+        return ('%s' % _rh(v, 1)).rstrip('0').rstrip('.') if '.' in '%s' % _rh(v, 1) else '%s' % _rh(v, 1)
+    return ('%s' % _rh(v, 2)).rstrip('0').rstrip('.')
+
+
+def _short(label):
+    """Long series names are cut where the description starts ('... with data every year ...'), never mid-word."""
+    label = label.split(' with data')[0].strip()
+    if len(label) > 30:
+        label = label[:30].rsplit(' ', 1)[0] + '…'
+    return label
 
 
 def _spread(want, gap, floor):
@@ -250,8 +265,8 @@ def _spread(want, gap, floor):
 def chart(spec, S):
     """A small journal-style chart: thin lines, minimal axes, labels at the end of each line.
     One indicator, one panel; the unit is written under the title, the years on the axis."""
-    W = 560
-    L, R = 40, 160          # plot area left margin, room for end labels
+    W = 600
+    L, R = 40, 200          # plot area left margin, room for end labels
     px0, px1 = L, W - R
     out = []
     ser = spec['series']
@@ -305,7 +320,103 @@ def chart(spec, S):
         out.append('<circle class="cd" cx="%s" cy="%s" r="1.8"/>' % (f(sx(ex)), f(yy)))
         if abs(lyy - yy) > 2 or sx(ex) < px1 - 2:
             out.append('<path class="lead" d="M%s %sL%s %s"/>' % (f(sx(ex) + 2), f(yy), f(lx - 3), f(lyy)))
-        lab = (s['label'][:26] + ' ' if s['label'] else '') + _fmt(ev)
+        lab = (_short(s['label']) + ' ' if s['label'] else '') + _fmt(ev) + (' (%d)' % ex if (ex < xmax - 1 or ex >= 2026) else '')
         out.append('<text class="cl2" x="%s" y="%s">%s</text>' % (f(lx), f(lyy + 3.5), escape(lab)))
     y = max(bot + 22, ly[-1] + 8)
-    return '<svg class="chart" viewBox="0 0 %d %d" role="img" aria-label="%s">%s</svg>' % (W, y, escape(spec.get('aria', 'Chart')), ''.join(out))
+    return '<svg class="chart w" viewBox="0 0 %d %d" role="img" aria-label="%s">%s</svg>' % (W, y, escape(spec.get('aria', 'Chart')), ''.join(out))
+
+
+def _thin(points, limit=140):
+    """At most `limit` points per line in the narrow chart (first and last always kept)."""
+    if len(points) <= limit:
+        return points
+    k = (len(points) - 1) / float(limit - 1)
+    idx = sorted({int(round(i * k)) for i in range(limit)} | {len(points) - 1})
+    return [points[i] for i in idx]
+
+
+def chart_narrow(spec, S):
+    """The same chart for phones: viewBox 320 wide, taller, fewer ticks; the end labels move to a
+    numbered list under the plot (numbers at the line ends), a single line gets its value under the plot."""
+    W = 320
+    ser = spec['series']
+    multi = len(ser) > 1
+    ys = [p[1] for s in ser for p in s['points']]
+    xs = [p[0] for s in ser for p in s['points']]
+    xmin, xmax = min(xs), max(xs)
+    if xmax == xmin:
+        xmax = xmin + 1
+    lo, hi = min(ys), max(ys)
+    a, b, ticks = _nice(lo, hi, 2)
+    if lo >= 0 and a < 0:
+        a = 0
+        ticks = [t for t in ticks if t >= 0]
+    if len(ticks) > 4:
+        ticks = ticks[::2]
+    tl = [_fmt(t) for t in ticks]
+    L = 10 + 6.0 * max(len(s) for s in tl)
+    R = 30 if multi else 16
+    px0, px1 = L, W - R
+    out = []
+    y = 0
+    for ln in wrap(spec['title'], 40):
+        out.append('<text class="cu" x="0" y="%d">%s</text>' % (y + 12, escape(ln)))
+        y += 15
+    if spec['unit']:
+        for ln in wrap(spec['unit'], 44):
+            out.append('<text class="cu2" x="0" y="%d">%s</text>' % (y + 12, escape(ln)))
+            y += 15
+    ph = 150
+    top, bot = y + 12, y + 12 + ph
+    sx = lambda v: px0 + (v - xmin) / (xmax - xmin) * (px1 - px0)
+    sy = lambda v: bot - (v - a) / (b - a) * (bot - top)
+    for t, lab in zip(ticks, tl):
+        out.append('<line class="grid" x1="%s" x2="%s" y1="%s" y2="%s"/>' % (f(px0), f(px1), f(sy(t)), f(sy(t))))
+        out.append('<text class="ct" x="%s" y="%s" text-anchor="end">%s</text>' % (f(px0 - 4), f(sy(t) + 4), lab))
+    out.append('<line class="caxis" x1="%s" x2="%s" y1="%s" y2="%s"/>' % (f(px0), f(px1), f(bot), f(bot)))
+    span = xmax - xmin
+    step = next(s for s in (5, 10, 20, 25, 50, 100, 200, 500) if span / s <= (px1 - px0) / 52.0)
+    first = int(xmin) // step * step + step
+    cand = [int(xmin), int(xmax)] + [v for v in range(first, int(xmax), step)]
+    kept = []
+    for v in cand:
+        if all(abs(sx(v) - sx(k)) >= 44 for k in kept):
+            kept.append(v)
+    for v in sorted(kept):
+        out.append('<line class="caxis" x1="%s" x2="%s" y1="%s" y2="%s"/>' % (f(sx(v)), f(sx(v)), f(bot), f(bot + 3)))
+        out.append('<text class="ct" x="%s" y="%s" text-anchor="middle">%d</text>' % (f(sx(v)), f(bot + 16), v))
+    dashes = ['', '4 2', '1.2 2', '6 2 1.2 2']
+    ends = []
+    for i, s in enumerate(ser):
+        pts = ' '.join('%s,%s' % (round(sx(x), 1), round(sy(v), 1)) for x, v in _thin(s['points']))
+        da = dashes[i % len(dashes)]
+        out.append('<polyline class="cl" points="%s"%s/>' % (pts, ' stroke-dasharray="%s"' % da if da else ''))
+        ex, ev = s['points'][-1]
+        ends.append((sy(ev), s, ev, ex))
+    ends.sort(key=lambda t: t[0])
+    legend = []
+    if multi:
+        ly = _spread([e[0] for e in ends], 12.5, top - 4)
+        over = ly[-1] - (bot - 3)
+        if over > 0:
+            ly = [max(v - over, top - 4 + i * 12.5) for i, v in enumerate(ly)]
+        lx = px1 + 14
+    for k, (yy, s, ev, ex) in enumerate(ends):
+        out.append('<circle class="cd" cx="%s" cy="%s" r="1.8"/>' % (f(sx(ex)), f(yy)))
+        if multi:
+            lyy = ly[k]
+            if abs(lyy - yy) > 2 or sx(ex) < px1 - 2:
+                out.append('<path class="lead" d="M%s %sL%s %s"/>' % (f(sx(ex) + 2), f(yy), f(lx - 2), f(lyy)))
+            out.append('<text class="cn" x="%s" y="%s">%d</text>' % (f(lx), f(lyy + 4), k + 1))
+        lab = (s['label'].split(' with data')[0].strip() + ' ' if s['label'] else '') + _fmt(ev) + (' (%d)' % ex if (ex < xmax - 1 or ex >= 2026) else '')
+        legend.append(lab)
+    y = bot + 30
+    for k, lab in enumerate(legend):
+        lines = wrap(lab, 42 if multi else 50)
+        if multi:
+            out.append('<text class="cn" x="0" y="%s">%d</text>' % (f(y + 12), k + 1))
+        for ln in lines:
+            out.append('<text class="cl2" x="%s" y="%s">%s</text>' % ('18' if multi else '0', f(y + 12), escape(ln)))
+            y += 15
+        y += 3
+    return '<svg class="chart n" viewBox="0 0 %d %d" role="img" aria-label="%s">%s</svg>' % (W, y + 2, escape(spec.get('aria', 'Chart')), ''.join(out))

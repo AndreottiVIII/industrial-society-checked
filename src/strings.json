@@ -1,8 +1,8 @@
 {
   "lang": "en",
-  "title": "Report on the manuscript — Industrial Society and Its Future",
-  "kicker": "Report on the manuscript",
-  "h1": "Industrial Society and Its Future",
+  "title": "Industrial Society, Checked",
+  "kicker": "The 1995 manuscript “Industrial Society and Its Future”",
+  "h1": "Industrial Society, Checked",
   "run_left": "Referee report · manuscript IS-232",
   "run_mid": "Text published September 1995 · report completed December 2026",
   "note_label": "Note to the reader.",
@@ -42,10 +42,10 @@
   ],
   "nav_aria": "Contents",
   "assess_label": "The referee’s assessment",
-  "assess_html": "On the measurable part, <b>{hold} of {n} claims hold</b> in full or in part and <b class=\"red\">{fail} fail</b>; <b>{untestable} of {n} claims, as he states them,</b> cannot be tested.",
-  "out1": "What the data say",
+  "assess_html": "On the measurable part, <b>{hold} of {n} claims hold</b> in full or in part and <b class=\"red\">{fail} fail</b>; <b>{untestable} of {n} claims, taken in full,</b> cannot be tested.",
+  "out1": "The data",
   "out1_sub": "the measurable part",
-  "out2": "The claim as he states it",
+  "out2": "The full claim",
   "out2_sub": "including the cause or motive he gives",
   "states": {
     "T": "came true",
@@ -60,7 +60,7 @@
   "fig_label": "Figure 1 · the manuscript, paragraph by paragraph",
   "fig1_aria": "Figure 1: the 232 paragraphs of the manuscript in order, with the claims in each paragraph and how each came out",
   "fig_par_label": "Paragraph {n}: {k} claim{s}",
-  "fig1_caption": "<b>Figure 1.</b> The 232 paragraphs of the manuscript in order, one mark each. Above the axis, one box for each claim in the paragraph, marked by what the data say; below, the same claim, marked by the status of the claim as he states it. Click a paragraph to read it with the referee’s comments; the figure stays at the top while you read, as an index.",
+  "fig1_caption": "<b>Figure 1.</b> The 232 paragraphs of the manuscript in order, one mark each. Above the axis, one box for each claim in the paragraph, marked by the data; below, the same claim, marked as a full claim. Click a paragraph to read it with the referee’s comments; the figure stays at the top while you read, as an index.",
   "legend_none": "empty slot above: nothing measurable",
   "sec_line_aria": "Figure 1, section: {name}",
   "short_sections": {
@@ -163,7 +163,19 @@
   "claim_theme": "Theme",
   "claim_nothing_measured": "Nothing in this claim can be measured.",
   "claim_prev": "Claim {n}",
-  "excluded_note": "Note on this entry: note 1 to paragraph 19 limits the claim, and the copies of the text differ at this point (some read that the authors are not asserting that bullies are insecure, others that they are asserting it). The entry is shown for completeness. Its text below says it is outside the count; in the totals on this page it stands as the data record it.",
+  "special_note": "A particular entry: note 1 to paragraph 19 is a caution under one reading of the text and a claim under the other.",
+  "claim_overrides": {
+    "P016": {
+      "measured": "Nothing: under the more likely reading the note is a caution, not a claim",
+      "comment_drop": ", which is why the entry is outside the count"
+    },
+    "P064": {
+      "comment_add": "The average of the countries was not flat in between: it rose to 0.417 in 2012 and has since fallen back to the 1995 level (0.373 in 1995, 0.376 in 2025)."
+    },
+    "P105": {
+      "comment_add": "The average of the countries was not flat in between: it rose to 0.417 in 2012 and has since fallen back to the 1995 level (0.373 in 1995, 0.376 in 2025)."
+    }
+  },
   "chart_caption": "<b>Figure {n}.</b> {caption}",
   "chart_source": "Source: {source}.",
   "chart_default_caption": "Series behind claim {c}.",
@@ -177,7 +189,7 @@
   "summary_h": "Summary of findings",
   "summary_intro": "Taken claim by claim, what the manuscript says will happen can be settled far more often than the reasons it gives. The two outcomes of each claim give two different pictures.",
   "sum_big1": "<b>{hold} of {n}</b>measurable parts came true in full ({t}) or in part ({p}); {fail} did not happen or were contradicted.",
-  "sum_big2": "<b>{untestable} of {n}</b>claims, as he states them, cannot be checked against any data; {ok} came true in full or in part, {bad} failed.",
+  "sum_big2": "<b>{untestable} of {n}</b>claims, taken in full, cannot be checked against any data; {ok} came true in full or in part, {bad} failed.",
   "table1_caption": "<b>Table 1.</b> All {n} claims, by outcome.",
   "table2_caption": "<b>Table 2.</b> Findings by section of the manuscript. A claim is counted in every section where it appears.",
   "table3_caption": "<b>Table 3.</b> Findings by theme.",
@@ -192,17 +204,17 @@
   "th_section": "Section (paragraphs)",
   "th_theme": "Theme",
   "th_type": "Type",
-  "th_data": "What the data say",
-  "th_stated": "The claim as he states it",
-  "th_stated_short": "As he states it",
+  "th_data": "The data",
+  "th_stated": "The full claim",
+  "th_stated_short": "The full claim",
   "th_total": "All claims",
   "hold_def": "Hold = came true or partly. Fail = did not happen or contradicted.",
   "predictions_h": "Predictions only",
   "predictions_text": "Only the {n} claims of type Prediction, which say that something will happen, are the fairest test. On the measurable part, {t} came true and {x} were contradicted.",
   "method_h": "Method",
-  "method_intro": "The rules below were written on 14 December 2026, before any data were examined. Every claim receives two marks: one for the measurable part (what the data say) and one for the claim as he states it, including the cause or motive he gives. Each mark rests on a named indicator, with its source and years, comparable between 1995 (or the nearest year) and the latest year available.",
+  "method_intro": "The rules below were written on 14 December 2026, before any data were examined. Every claim receives two marks: one for the data (the measurable part) and one for the full claim, including the cause or motive he gives. Each mark rests on a named indicator, with its source and years, comparable between 1995 (or the nearest year) and the latest year available.",
   "method_cells_h": "The six marks",
-  "method_cells_note": "Figures in each box: measurable part · claim as stated. A seventh mark, nothing measurable, applies to the measurable part only ({n0} claims): the sentence names nothing that data could measure. The call to violence in the manuscript is outside the assessment: a claim that came true says nothing about the means he chose.",
+  "method_cells_note": "Figures in each box: the data · the full claim. A seventh mark, nothing measurable, applies to the measurable part only ({n0} claims): the sentence names nothing that data could measure. The call to violence in the manuscript is outside the assessment: a claim that came true says nothing about the means he chose.",
   "method_defs": {
     "T": "The predicted direction happened, clearly, on an indicator named in advance.",
     "P": "Only one of: right direction but small or uncertain; true in some countries and false in others; one of two halves holds.",
@@ -229,7 +241,7 @@
     "The entries were checked in two passes: a first round that wrote the outcomes, and a second round that reopened the figures at their sources. At the second pass 1,041 figures were reopened and confirmed and 37 were corrected; 198 secondary figures were not reopened, and none of them is used for an outcome.",
     "The outcomes are judgements under the rules above, not measurements. Every entry carries the strongest objection, under “A critic would say”.",
     "The phrase underlined in the text for each claim was chosen by hand. The program checks that the phrase matches the text exactly, not that the choice is right. In {nulls} cases the paragraph is related to a claim but does not contain the phrase; those comments stand in the margin without an underline.",
-    "Claim {excl} is kept in the counts as it stands in the data, although the copies of the text differ at that point. Without it, “nothing measurable” would be {nm} and “cannot be checked”, as he states it, {nc}."
+    "Claim {excl} is kept in the counts as it stands in the data, although the copies of the text differ at that point. Without it, “nothing measurable” would be {nm} and “cannot be checked”, as a full claim, {nc}."
   ],
   "text_h": "The text",
   "text_paras": [
@@ -300,10 +312,10 @@
     {
       "who": "Philip Tetlock, Expert Political Judgment (2005)",
       "what": "About 28,000 forecasts by about 280 experts",
-      "result": "The average expert barely above chance (a different measure, not a share of correct predictions)",
+      "result": "The average expert's forecasts were “only slightly more accurate than random guessing” (a different measure, not a share of correct predictions)",
       "by": "Scored on probabilities",
-      "src": "Cato Unbound, issue 323",
-      "url": "https://www.cato-unbound.org/print-issue/323"
+      "src": "Gardner and Tetlock (2011), Cato Unbound",
+      "url": "https://www.cato-unbound.org/2011/07/11/dan-gardner-philip-tetlock/overcoming-our-aversion-acknowledging-our-ignorance/"
     }
   ],
   "compare_cautions_h": "Cautions",

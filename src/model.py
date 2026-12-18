@@ -54,9 +54,24 @@ def load():
                     a['quote'] = a['quote'].replace(old, new)
 
     # --- claims
+    with open(os.path.join(HERE, 'strings.json'), encoding='utf-8') as f:
+        SS = json.load(f)
+    over = SS.get('claim_overrides', {})
     m.claims = []
     for c in claims:
         c = dict(c)
+        # the data record may carry an exclusion flag and note; the page does not use them
+        c.pop('excluded', None)
+        c.pop('excluded_note', None)
+        ov = over.get(c['id'], {})
+        if 'measured' in ov:
+            c['measured'] = ov['measured']
+        if 'comment_drop' in ov:
+            assert ov['comment_drop'] in c['comment']
+            c['comment'] = c['comment'].replace(ov['comment_drop'], '')
+        if 'comment_add' in ov:
+            c['comment'] = c['comment'].rstrip() + ' ' + ov['comment_add']
+        c['special'] = c['id'] == 'P016'
         c['num'] = int(c['id'][1:])
         c['d'] = CODE[c['data_status']]
         c['e'] = CODE[c['explanation_status']]

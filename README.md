@@ -1,4 +1,4 @@
-# Report on the manuscript: static data page
+# Industrial Society, Checked: static data page
 
 A static page that reproduces the text of a 1995 manuscript paragraph by paragraph and sets next to it
 the check of 151 of its claims against data. Output: `docs/` (plain HTML, CSS, one small script, one open-licence font).

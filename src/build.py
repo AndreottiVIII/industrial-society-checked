@@ -20,7 +20,7 @@ import model as M      # noqa: E402
 import pages as P      # noqa: E402
 
 DOCS = os.path.normpath(os.path.join(HERE, '..', 'docs'))
-LIMIT = 1_500_000
+LIMIT = 1_700_000
 
 
 def write(path, text):

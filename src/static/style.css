@@ -1,4 +1,4 @@
-/* Report on the manuscript: one stylesheet for all pages. Font: Source Serif 4 (SIL OFL 1.1), see assets/fonts. */
+/* Industrial Society, Checked: one stylesheet for all pages. Font: Source Serif 4 (SIL OFL 1.1), see assets/fonts. */
 @font-face{font-family:"Source Serif 4";src:url(fonts/SourceSerif4-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Source Serif 4";src:url(fonts/SourceSerif4-It.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:"Source Serif 4";src:url(fonts/SourceSerif4-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
@@ -185,6 +185,7 @@ svg a:focus{outline:none}
 .cfig{margin:0}
 .cfig figcaption{font-size:12.8px;line-height:1.38;margin-top:4px}
 svg.chart{width:100%;height:auto;display:block}
+svg.chart.n{display:none}
 .chart .cu{font-size:11.5px;font-weight:700;fill:#111}
 .chart .cu2{font-size:11px;font-style:italic;fill:#555}
 .chart .ct{font-size:10px;fill:#444}
@@ -194,6 +195,16 @@ svg.chart{width:100%;height:auto;display:block}
 .chart .lead{stroke:#888;stroke-width:.6;fill:none}
 .chart .cl{fill:none;stroke:#111;stroke-width:1}
 .chart .cd{fill:#111}
+.chart.n .cu{font-size:12.5px}
+.chart.n .cu2{font-size:12px}
+.chart.n .ct{font-size:11.5px}
+.chart.n .cl2{font-size:12px}
+.chart.n .cn{font-size:12px;font-weight:700;fill:#111}
+@media (max-width:600px){
+  svg.chart.w{display:none}
+  svg.chart.n{display:block;max-width:500px}
+}
+@media print{svg.chart.n{display:none!important}svg.chart.w{display:block!important}}
 
 /* summary */
 .tot{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:10px 0 16px;border-top:1.4px solid var(--ink);border-bottom:.8px solid var(--ink);padding:8px 0 9px;max-width:900px}
@@ -290,8 +301,9 @@ table.cmp td a{overflow-wrap:anywhere}
   .ecols.hasfig{display:block}
   .cfigs{margin-top:14px}
   .tot{grid-template-columns:1fr}
-  .outs{gap:0 14px}
+  .outs{gap:0 14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .big{font-size:20px}
+  .big .v{white-space:normal}
   .ent h3{font-size:21px}
 }
 @media (min-width:1000px){
